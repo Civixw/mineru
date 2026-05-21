@@ -1,0 +1,7 @@
+.DS_Store
+*.pdf
+output/
+middle_json_sample.json
+__pycache__/
+*.pyc
+.env
