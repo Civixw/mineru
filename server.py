@@ -2,10 +2,13 @@ import json
 import tempfile
 import os
 import shutil
-from fastapi import FastAPI, UploadFile, File, Form
+from pathlib import Path
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException
 from fastapi.responses import JSONResponse
 
-app = FastAPI(title="MinerU Resume Parser")
+app = FastAPI(title="MinerU Document Parser")
+
+SUPPORTED_SUFFIXES = {".pdf", ".docx", ".pptx", ".xlsx", ".png", ".jpg", ".jpeg", ".bmp", ".tiff", ".webp"}
 
 
 def block_to_markdown(block):
@@ -77,6 +80,14 @@ async def parse_file(
 
     content = await files.read()
     filename = files.filename
+    suffix = Path(filename).suffix.lower()
+
+    if suffix not in SUPPORTED_SUFFIXES:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unsupported file format: {suffix}. Supported: {', '.join(sorted(SUPPORTED_SUFFIXES))}"
+        )
+
     name_without_ext = os.path.splitext(filename)[0]
 
     output_dir = tempfile.mkdtemp()
@@ -98,9 +109,11 @@ async def parse_file(
             f_draw_span_bbox=False,
         )
 
-        # 读取输出文件
-        md_path = os.path.join(output_dir, filename, "txt", f"{filename}.md")
-        middle_json_path = os.path.join(output_dir, filename, "txt", f"{filename}_middle.json")
+        # 读取输出文件 - Office 文档输出到 office 目录，PDF/图片输出到 txt 目录
+        office_suffixes = {".docx", ".pptx", ".xlsx"}
+        sub_dir = "office" if suffix in office_suffixes else "txt"
+        md_path = os.path.join(output_dir, filename, sub_dir, f"{filename}.md")
+        middle_json_path = os.path.join(output_dir, filename, sub_dir, f"{filename}_middle.json")
 
         md_content = ""
         middle_json = None
