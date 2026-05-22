@@ -6,7 +6,6 @@
 
 - **FastAPI 服务** (`server.py`) - 提供 REST API 接口解析 PDF
 - **批量解析** (`batch_parse.py`) - 批量处理目录下的 PDF 文件
-- **JSON 检查** (`inspect_middle_json.py`) - 检查 MinerU 返回的中间 JSON 结构
 
 ## 快速开始
 
@@ -51,8 +50,6 @@ python batch_parse.py
 ```
 ├── server.py              # FastAPI 服务
 ├── batch_parse.py         # 批量解析脚本
-├── inspect_middle_json.py # JSON 结构检查工具
-├── benchmark.py           # 性能测试
 └── output/                # 输出目录
 ```
 
